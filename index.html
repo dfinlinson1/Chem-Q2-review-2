@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chemistry Spiral Review B</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .option-card {
+      transition: all 0.18s ease-in-out;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .fade-in {
+      animation: fadeIn 0.28s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    sub, sup {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sub { bottom: -0.22em; }
+    sup { top: -0.42em; }
+    .nuclide {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .nuclide-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      line-height: 1.05;
+      font-size: 0.72em;
+      margin-right: 2px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Progress Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+            <!-- Beaker / Atom Icon SVG -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="2" />
+              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)" />
+              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Chemistry Spiral Review B</h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">16-Question Interactive Practice</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="bg-indigo-50 border border-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg text-sm font-semibold">
+            Score: <span id="scoreDisplay">0</span> / 16
+          </div>
+          <button id="restartTopBtn" type="button" class="text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-4">
+        <div class="flex justify-between text-xs font-medium text-slate-500 mb-1.5">
+          <span id="progressLabel">Question 1 of 16</span>
+          <span id="progressPercent">0% Completed</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Quiz Card View -->
+    <section id="quizSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 fade-in">
+      <!-- Question Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span id="qBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+          Question 1
+        </span>
+        <span id="qTopic" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Counting Atoms
+        </span>
+      </div>
+
+      <!-- Question Prompt -->
+      <h2 id="qPrompt" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-5"></h2>
+
+      <!-- Optional Visual / SVG Container -->
+      <div id="qVisual" class="mb-6 hidden"></div>
+
+      <!-- Dynamic Answer Input Area -->
+      <div id="qOptions" class="space-y-3"></div>
+
+      <!-- Instant Feedback Box -->
+      <div id="feedbackBox" class="mt-6 hidden rounded-xl p-4 border fade-in">
+        <div class="flex items-start gap-3">
+          <div id="feedbackIcon" class="mt-0.5 shrink-0"></div>
+          <div>
+            <p id="feedbackTitle" class="font-bold text-sm sm:text-base"></p>
+            <p id="feedbackText" class="text-sm mt-1 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="mt-7 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <button id="prevBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+          ← Previous
+        </button>
+
+        <div class="flex items-center gap-3">
+          <button id="checkBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 shadow-sm transition">
+            Check Answer
+          </button>
+          <button id="nextBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 shadow-sm transition hidden">
+            Next Question →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary & Review Mode Section -->
+    <section id="summarySection" class="hidden space-y-6 fade-in">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Review Complete!</h2>
+        <p class="text-slate-500 mt-1">Here is how you performed on Chemistry Spiral Review B.</p>
+
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl mx-auto">
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div class="text-xs font-semibold uppercase text-slate-500">Score</div>
+            <div id="finalScore" class="text-2xl font-extrabold text-indigo-600 mt-1">0 / 16</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div class="text-xs font-semibold uppercase text-slate-500">Accuracy</div>
+            <div id="finalPercent" class="text-2xl font-extrabold text-emerald-600 mt-1">0%</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div class="text-xs font-semibold uppercase text-slate-500">Status</div>
+            <div id="finalMessage" class="text-lg font-bold text-slate-800 mt-1.5">Great job!</div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button id="toggleReviewBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 shadow-sm transition">
+            Review All Answers
+          </button>
+          <button id="retakeBtn" type="button" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+            Retake Quiz
+          </button>
+        </div>
+      </div>
+
+      <!-- Detailed Review List -->
+      <div id="reviewList" class="hidden space-y-4"></div>
+    </section>
+
+    <!-- Custom In-App Message Toast (No alert()) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700"></div>
+  </main>
+
+  <script>
+    // --- Reusable Inline SVG & Reference Helpers ---
+
+    function htmlFormulaBadge(formulaHtml, subtitle = "") {
+      return `
+        <div class="flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-xl p-6">
+          <div class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">${formulaHtml}</div>
+          ${subtitle ? `<p class="text-xs font-semibold text-slate-500 mt-2 uppercase tracking-wider">${subtitle}</p>` : ''}
+        </div>
+      `;
+    }
+
+    function htmlOneLineEquation(equationHtml, subtitle = "") {
+      return `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 overflow-x-auto text-center">
+          <div class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-wide whitespace-nowrap inline-block">${equationHtml}</div>
+          ${subtitle ? `<p class="text-xs font-semibold text-slate-500 mt-2 uppercase tracking-wider">${subtitle}</p>` : ''}
+        </div>
+      `;
+    }
+
+    function htmlNuclide(mass, atomic, symbol) {
+      return `<span class="nuclide"><span class="nuclide-stack"><span>${mass}</span><span>${atomic}</span></span><span>${symbol}</span></span>`;
+    }
+
+    function svgPeriodicTableReference(highlightSymbols = []) {
+      const highlightSet = new Set(highlightSymbols);
+      const cell = (col, row, num, sym, bg = '#ffffff', border = '#cbd5e1', textCol = '#0f172a') => {
+        const x = 22 + (col - 1) * 37;
+        const y = 26 + (row - 1) * 37;
+        const isHi = highlightSet.has(sym);
+        const finalBg = isHi ? '#fef08a' : bg;
+        const finalBorder = isHi ? '#ca8a04' : border;
+        const finalStrokeW = isHi ? '2.2' : '1.2';
+        const finalText = isHi ? '#713f12' : textCol;
+        return `
+          <g>
+            <rect x="${x}" y="${y}" width="34" height="34" rx="4" fill="${finalBg}" stroke="${finalBorder}" stroke-width="${finalStrokeW}" />
+            <text x="${x + 4}" y="${y + 11}" font-family="Inter, sans-serif" font-size="7.5" font-weight="600" fill="#475569">${num}</text>
+            <text x="${x + 17}" y="${y + 25}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="800" fill="${finalText}">${sym}</text>
+          </g>
+        `;
+      };
+
+      const elements = [
+        // Period 1
+        [1, 1, 1, 'H', '#e0f2fe'], [18, 1, 2, 'He', '#f1f5f9'],
+        // Period 2
+        [1, 2, 3, 'Li', '#fef3c7'], [2, 2, 4, 'Be', '#fef3c7'],
+        [13, 2, 5, 'B', '#e0e7ff'], [14, 2, 6, 'C', '#e0f2fe'],
+        [15, 2, 7, 'N', '#e0f2fe'], [16, 2, 8, 'O', '#e0f2fe'],
+        [17, 2, 9, 'F', '#dcfce7'], [18, 2, 10, 'Ne', '#f1f5f9'],
+        // Period 3
+        [1, 3, 11, 'Na', '#fef3c7'], [2, 3, 12, 'Mg', '#fef3c7'],
+        [13, 3, 13, 'Al', '#f1f5f9'], [14, 3, 14, 'Si', '#e0e7ff'],
+        [15, 3, 15, 'P', '#e0f2fe'], [16, 3, 16, 'S', '#e0f2fe'],
+        [17, 3, 17, 'Cl', '#dcfce7'], [18, 3, 18, 'Ar', '#f1f5f9'],
+        // Period 4
+        [1, 4, 19, 'K', '#fef3c7'], [2, 4, 20, 'Ca', '#fef3c7'],
+        [3, 4, 21, 'Sc'], [4, 4, 22, 'Ti'], [5, 4, 23, 'V'], [6, 4, 24, 'Cr'],
+        [7, 4, 25, 'Mn'], [8, 4, 26, 'Fe'], [9, 4, 27, 'Co'], [10, 4, 28, 'Ni'],
+        [11, 4, 29, 'Cu'], [12, 4, 30, 'Zn'],
+        [13, 4, 31, 'Ga', '#f1f5f9'], [14, 4, 32, 'Ge', '#e0e7ff'],
+        [15, 4, 33, 'As', '#e0e7ff'], [16, 4, 34, 'Se', '#e0f2fe'],
+        [17, 4, 35, 'Br', '#dcfce7'], [18, 4, 36, 'Kr', '#f1f5f9']
+      ];
+
+      const groupLabels = Array.from({ length: 18 }, (_, i) => {
+        const x = 22 + i * 37 + 17;
+        return `<text x="${x}" y="17" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" fill="#64748b">${i + 1}</text>`;
+      }).join('');
+
+      const periodLabels = Array.from({ length: 4 }, (_, i) => {
+        const y = 26 + i * 37 + 21;
+        return `<text x="11" y="${y}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#64748b">${i + 1}</text>`;
+      }).join('');
+
+      return `
+        <details class="mt-4 bg-white border border-slate-200 rounded-xl overflow-hidden group" open>
+          <summary class="cursor-pointer px-4 py-2.5 bg-slate-100 hover:bg-slate-200/70 text-xs sm:text-sm font-bold text-slate-700 flex items-center justify-between select-none transition">
+            <span>🧪 Periodic Table Reference (Periods 1–4)</span>
+            <span class="text-slate-400 text-xs font-medium group-open:hidden">Show</span>
+            <span class="text-slate-400 text-xs font-medium hidden group-open:inline">Hide</span>
+          </summary>
+          <div class="p-3 overflow-x-auto bg-slate-50">
+            <svg viewBox="0 0 704 182" class="w-full min-w-[580px] h-auto" aria-label="Compact Periodic Table showing Groups 1 to 18 and Periods 1 to 4">
+              ${groupLabels}
+              ${periodLabels}
+              ${elements.map(e => cell(...e)).join('')}
+            </svg>
+          </div>
+        </details>
+      `;
+    }
+
+    function svgReactionParts() {
+      return `
+        <div class="flex justify-center bg-slate-50 border border-slate-200 rounded-xl p-5 overflow-x-auto">
+          <svg viewBox="0 0 540 190" class="w-full max-w-lg h-auto" aria-label="Chemical reaction diagram with Fe + N2 circled as A, arrow circled as B, and Fe3N circled as C">
+            <!-- Region A circles (Fe and N2) -->
+            <ellipse cx="135" cy="70" rx="108" ry="42" fill="#fee2e2" fill-opacity="0.6" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6,3"/>
+            <text x="88" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="38" font-weight="800" fill="#0f172a">Fe</text>
+            <text x="135" y="80" text-anchor="middle" font-family="Inter, sans-serif" font-size="32" font-weight="700" fill="#334155">+</text>
+            <text x="184" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="38" font-weight="800" fill="#0f172a">N<tspan font-size="24" dy="8">2</tspan></text>
+
+            <!-- Region B circle (Yield Arrow) -->
+            <circle cx="290" cy="70" r="34" fill="#dbeafe" fill-opacity="0.7" stroke="#2563eb" stroke-width="2.5"/>
+            <line x1="268" y1="70" x2="306" y2="70" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+            <polygon points="315,70 300,60 300,80" fill="#0f172a"/>
+
+            <!-- Region C circle (Fe3N) -->
+            <ellipse cx="425" cy="70" rx="76" ry="42" fill="#dcfce7" fill-opacity="0.7" stroke="#16a34a" stroke-width="2.5"/>
+            <text x="425" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="38" font-weight="800" fill="#0f172a">Fe<tspan font-size="24" dy="8">3</tspan><tspan dy="-8">N</tspan></text>
+
+            <!-- Connector Lines & Labels A, B, C -->
+            <line x1="135" y1="112" x2="135" y2="146" stroke="#dc2626" stroke-width="2.5"/>
+            <text x="135" y="172" text-anchor="middle" font-family="Inter, sans-serif" font-size="24" font-weight="800" fill="#dc2626">A</text>
+
+            <line x1="290" y1="104" x2="290" y2="146" stroke="#2563eb" stroke-width="2.5"/>
+            <text x="290" y="172" text-anchor="middle" font-family="Inter, sans-serif" font-size="24" font-weight="800" fill="#2563eb">B</text>
+
+            <line x1="425" y1="112" x2="425" y2="146" stroke="#16a34a" stroke-width="2.5"/>
+            <text x="425" y="172" text-anchor="middle" font-family="Inter, sans-serif" font-size="24" font-weight="800" fill="#16a34a">C</text>
+          </svg>
+        </div>
+      `;
+    }
+
+    function svgTripleBeamBalance() {
+      // Top beam: 0-500g (100g steps), rider at 100g
+      const midTicks = Array.from({ length: 6 }, (_, i) => {
+        const x = 40 + i * 104;
+        return `
+          <line x1="${x}" y1="36" x2="${x}" y2="50" stroke="#0f172a" stroke-width="2.2"/>
+          <text x="${x}" y="68" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#334155">${i * 100}</text>
+        `;
+      }).join('');
+      const midRiderX = 40 + 1 * 104; // 100 g
+
+      // Middle beam: 0-100g (10g steps), rider at 70g
+      const topTicks = Array.from({ length: 11 }, (_, i) => {
+        const x = 40 + i * 52;
+        return `
+          <line x1="${x}" y1="114" x2="${x}" y2="126" stroke="#0f172a" stroke-width="2"/>
+          <text x="${x}" y="144" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#334155">${i * 10}</text>
+        `;
+      }).join('');
+      const topRiderX = 40 + 7 * 52; // 70 g
+
+      // Bottom beam: 0-10g (0.1g ticks), rider at 5.2g
+      let botTicks = '';
+      for (let i = 0; i <= 100; i++) {
+        const x = 40 + i * 5.2;
+        const isMajor = i % 10 === 0;
+        const isMid = i % 5 === 0 && !isMajor;
+        const yEnd = isMajor ? 208 : isMid ? 202 : 197;
+        botTicks += `<line x1="${x}" y1="190" x2="${x}" y2="${yEnd}" stroke="#0f172a" stroke-width="${isMajor ? 2 : 1}"/>`;
+        if (isMajor) {
+          botTicks += `<text x="${x}" y="224" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#334155">${i / 10}</text>`;
+        }
+      }
+      const botRiderX = 40 + 52 * 5.2; // 5.2 g
+
+      return `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 overflow-x-auto">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 text-center mb-2">Triple Beam Balance Reading</p>
+          <svg viewBox="0 0 610 245" class="w-full min-w-[480px] h-auto" aria-label="Triple beam balance showing 100g on the hundreds beam, 70g on the tens beam, and 5.2g on the ones beam">
+            <!-- Top Beam (100s) -->
+            <rect x="24" y="34" width="556" height="40" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+            <text x="590" y="58" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#475569">g</text>
+            ${midTicks}
+            <g transform="translate(${midRiderX}, 0)">
+              <rect x="-28" y="10" width="56" height="24" rx="4" fill="#db2777" stroke="#831843" stroke-width="2"/>
+              <polygon points="-8,34 8,34 0,44" fill="#be185d"/>
+            </g>
+
+            <!-- Middle Beam (10s) -->
+            <rect x="24" y="112" width="556" height="38" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+            <text x="590" y="136" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#475569">g</text>
+            ${topTicks}
+            <g transform="translate(${topRiderX}, 0)">
+              <rect x="-24" y="88" width="48" height="24" rx="4" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+              <polygon points="-7,112 7,112 0,122" fill="#1d4ed8"/>
+            </g>
+
+            <!-- Bottom Beam (1s / 0.1s) -->
+            <rect x="24" y="190" width="556" height="40" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+            <text x="590" y="214" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#475569">g</text>
+            ${botTicks}
+            <g transform="translate(${botRiderX}, 0)">
+              <rect x="-16" y="168" width="32" height="20" rx="4" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+              <polygon points="-5,188 5,188 0,198" fill="#15803d"/>
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    function atomicMassReference() {
+      const masses = [
+        ["H", "Hydrogen", "1.0 amu"],
+        ["N", "Nitrogen", "14.0 amu"],
+        ["O", "Oxygen", "16.0 amu"],
+        ["Cl", "Chlorine", "35.5 amu"],
+        ["Ca", "Calcium", "40.1 amu"],
+        ["Cu", "Copper", "63.5 amu"]
+      ];
+      const cells = masses.map(([sym, name, mass]) => `
+        <div class="bg-white border border-slate-200 rounded-lg p-2.5 text-center shadow-sm">
+          <div class="text-base font-extrabold text-indigo-700">${sym}</div>
+          <div class="text-[11px] font-medium text-slate-500">${name}</div>
+          <div class="text-xs font-bold text-slate-800 mt-0.5">${mass}</div>
+        </div>
+      `).join('');
+
+      return `
+        <details class="mt-4 bg-white border border-slate-200 rounded-xl overflow-hidden group" open>
+          <summary class="cursor-pointer px-4 py-2.5 bg-slate-100 hover:bg-slate-200/70 text-xs sm:text-sm font-bold text-slate-700 flex items-center justify-between select-none transition">
+            <span>🧪 Atomic Mass Reference (Periodic Table Values)</span>
+            <span class="text-slate-400 text-xs font-medium group-open:hidden">Show</span>
+            <span class="text-slate-400 text-xs font-medium hidden group-open:inline">Hide</span>
+          </summary>
+          <div class="p-3 bg-slate-50">
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">${cells}</div>
+          </div>
+        </details>
+      `;
+    }
+
+    // --- 16 Questions Data ---
+    const questions = [
+      {
+        id: 1,
+        topic: "Counting Atoms",
+        type: "multi-numeric",
+        prompt: "Calculate the number of atoms of each element in 3Ca(OH)₂.",
+        visual: htmlFormulaBadge("3Ca(OH)<sub>2</sub>", "Count total atoms including coefficient & subscripts"),
+        fields: [
+          { key: "ca", label: "Calcium (Ca)", correct: "3" },
+          { key: "o", label: "Oxygen (O)", correct: "6" },
+          { key: "h", label: "Hydrogen (H)", correct: "6" }
+        ],
+        explanation: "The coefficient 3 multiplies everything inside: Ca = 3 × 1 = 3. Inside parentheses, (OH)₂ has 2 O and 2 H, so O = 3 × 2 = 6 and H = 3 × 2 = 6."
+      },
+      {
+        id: 2,
+        topic: "Balancing Equations",
+        type: "mcq",
+        prompt: "Which coefficients would be used to correctly balance this equation?",
+        visual: htmlOneLineEquation("? Al + ? O<sub>2</sub> → ? Al<sub>2</sub>O<sub>3</sub>"),
+        options: ["4, 3, 2", "2, 3, 1", "3, 2, 3", "6, 2, 3"],
+        correct: 0,
+        explanation: "With 4 Al + 3 O₂ → 2 Al₂O₃, both sides have 4 Al atoms and 6 O atoms."
+      },
+      {
+        id: 3,
+        topic: "Chemical Reactions",
+        type: "classify",
+        prompt: "Label each part (A, B, and C) of the chemical reaction shown below.",
+        visual: svgReactionParts(),
+        choices: ["Reactants", "Yield Arrow", "Product", "Catalyst"],
+        rows: [
+          { key: "a", text: "Label A (Fe + N₂)", correct: "Reactants" },
+          { key: "b", text: "Label B (→)", correct: "Yield Arrow" },
+          { key: "c", text: "Label C (Fe₃N)", correct: "Product" }
+        ],
+        explanation: "Reactants (Fe + N₂) are on the left side before the yield arrow (→), and the Product (Fe₃N) is formed on the right side."
+      },
+      {
+        id: 4,
+        topic: "Measurement",
+        type: "short-numeric",
+        prompt: "What is the mass of the object on this triple beam balance?",
+        visual: svgTripleBeamBalance(),
+        placeholder: "e.g. 123.4",
+        unit: "g",
+        accept: ["175.2", "175.2g", "175.2 g"],
+        displayAnswer: "175.2 g",
+        explanation: "Add the three beam readings together: 100 g (top beam) + 70 g (middle beam) + 5.2 g (bottom beam) = 175.2 g."
+      },
+      {
+        id: 5,
+        topic: "Chemical Equations",
+        type: "mcq",
+        prompt: 'Which chemical equation is correct? "Iron reacts with oxygen to produce iron (III) oxide."',
+        options: [
+          "4Fe + 3O<sub>2</sub> → 2Fe<sub>2</sub>O<sub>3</sub>",
+          "3Fe + O<sub>2</sub> → Fe<sub>3</sub>O<sub>2</sub>",
+          "6Fe + 2O<sub>2</sub> → 2Fe<sub>3</sub>O<sub>2</sub>",
+          "2Fe<sub>3</sub> + 9O → 3Fe<sub>2</sub>O<sub>3</sub>"
+        ],
+        correct: 0,
+        explanation: "Iron (III) is Fe³⁺ and oxide is O²⁻, so iron (III) oxide is Fe₂O₃. Oxygen gas is diatomic (O₂). Balancing gives 4Fe + 3O₂ → 2Fe₂O₃."
+      },
+      {
+        id: 6,
+        topic: "Periodic Trends",
+        type: "mcq",
+        prompt: "Using the periodic table, which element has the LARGEST atomic radius?",
+        visual: svgPeriodicTableReference(["F", "O", "Li", "C"]),
+        options: ["Fluorine (F)", "Oxygen (O)", "Lithium (Li)", "Carbon (C)"],
+        correct: 2,
+        explanation: "Atomic radius increases down a group and decreases across a period from left to right. All four elements are in Period 2, so Lithium (Li) on the far left is the largest."
+      },
+      {
+        id: 7,
+        topic: "Periodic Trends",
+        type: "mcq",
+        prompt: "Using the periodic table, which element has the HIGHEST electronegativity?",
+        visual: svgPeriodicTableReference(["Na", "Cl", "F", "O"]),
+        options: ["Sodium (Na)", "Chlorine (Cl)", "Fluorine (F)", "Oxygen (O)"],
+        correct: 2,
+        explanation: "Electronegativity increases across a period from left to right and decreases down a group; Fluorine is the most electronegative element."
+      },
+      {
+        id: 8,
+        topic: "Periodic Trends",
+        type: "mcq",
+        prompt: "Using the periodic table, which element has the HIGHEST first ionization energy?",
+        visual: svgPeriodicTableReference(["He", "Li", "Ne", "H"]),
+        options: ["Helium (He)", "Lithium (Li)", "Neon (Ne)", "Hydrogen (H)"],
+        correct: 0,
+        explanation: "Ionization energy increases across a period and decreases down a group, making Helium the highest because its valence shell is full and very close to the nucleus."
+      },
+      {
+        id: 9,
+        topic: "Radioactive Decay",
+        type: "mcq",
+        prompt: "In alpha decay, Uranium-238 emits an alpha particle (" + htmlNuclide("4", "2", "He") + "). What is the daughter isotope formed?",
+        visual: htmlOneLineEquation(`${htmlNuclide("238", "92", "U")} &nbsp;→&nbsp; ${htmlNuclide("4", "2", "He")} &nbsp;+&nbsp; ?`) + svgPeriodicTableReference(),
+        options: [
+          `Thorium-234 (${htmlNuclide("234", "90", "Th")})`,
+          `Uranium-234 (${htmlNuclide("234", "92", "U")})`,
+          `Neptunium-238 (${htmlNuclide("238", "93", "Np")})`,
+          `Radium-234 (${htmlNuclide("234", "88", "Ra")})`
+        ],
+        correct: 0,
+        explanation: "Subtract 4 from the mass number (238 − 4 = 234) and 2 from the atomic number (92 − 2 = 90), which is Thorium (Th)."
+      },
+      {
+        id: 10,
+        topic: "Radioactive Decay",
+        type: "mcq",
+        prompt: "In beta decay, Carbon-14 emits a beta particle (" + htmlNuclide("0", "−1", "e") + "). What is the daughter isotope formed?",
+        visual: htmlOneLineEquation(`${htmlNuclide("14", "6", "C")} &nbsp;→&nbsp; ${htmlNuclide("0", "−1", "e")} &nbsp;+&nbsp; ?`) + svgPeriodicTableReference(),
+        options: [
+          `Nitrogen-14 (${htmlNuclide("14", "7", "N")})`,
+          `Boron-14 (${htmlNuclide("14", "5", "B")})`,
+          `Carbon-13 (${htmlNuclide("13", "6", "C")})`,
+          `Oxygen-14 (${htmlNuclide("14", "8", "O")})`
+        ],
+        correct: 0,
+        explanation: "The mass number stays the same (14 − 0 = 14) and the atomic number increases by 1 (6 − (−1) = 7), which is Nitrogen (N)."
+      },
+      {
+        id: 11,
+        topic: "Classification of Matter",
+        type: "classify",
+        prompt: "Classify each substance as an Element, Compound, Homogeneous Mixture, or Heterogeneous Mixture.",
+        choices: ["Element", "Compound", "Homogeneous Mixture", "Heterogeneous Mixture"],
+        rows: [
+          { key: "bronze", text: "Bronze (metal alloy of copper and tin)", correct: "Homogeneous Mixture" },
+          { key: "titanium", text: "Titanium (Ti)", correct: "Element" },
+          { key: "glucose", text: "Glucose (C₆H₁₂O₆)", correct: "Compound" },
+          { key: "pond", text: "Pond water", correct: "Heterogeneous Mixture" },
+          { key: "ethanol", text: "Ethanol (C₂H₅OH)", correct: "Compound" }
+        ],
+        explanation: "Titanium is a pure element. Glucose and ethanol are chemically bonded compounds. Bronze is a uniform alloy (homogeneous mixture), while pond water has unevenly suspended particles (heterogeneous mixture)."
+      },
+      {
+        id: 12,
+        topic: "Chemical Formulas",
+        type: "classify",
+        prompt: "Label each number in the formula 5Mg₃(PO₄)₂ as a Coefficient, Subscript, Superscript, or Charge.",
+        visual: htmlFormulaBadge("5Mg<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub>", "Identify each number's role"),
+        choices: ["Coefficient", "Subscript", "Superscript", "Charge"],
+        rows: [
+          { key: "n5", text: "5", correct: "Coefficient" },
+          { key: "n3", text: "3", correct: "Subscript" },
+          { key: "n4", text: "4", correct: "Subscript" },
+          { key: "n2", text: "2", correct: "Subscript" }
+        ],
+        explanation: "The large number in front (5) is the coefficient. The smaller numbers lowered to the right of symbols/parentheses (3, 4, and 2) are subscripts. Superscripts and charges appear raised to the upper right."
+      },
+      {
+        id: 13,
+        topic: "Balancing Equations",
+        type: "mcq",
+        prompt: "Which coefficients are needed to correctly balance this equation?",
+        visual: htmlOneLineEquation("__ Ag + __ N<sub>2</sub> → __ Ag<sub>3</sub>N"),
+        options: ["6, 1, 2", "3, 1, 1", "3, 1, 2", "6, 3, 2"],
+        correct: 0,
+        explanation: "With 6 Ag + 1 N₂ → 2 Ag₃N, both sides have 6 Ag atoms and 2 N atoms."
+      },
+      {
+        id: 14,
+        topic: "Formula Mass",
+        type: "mcq",
+        prompt: "Calculate the formula mass of NCl₃.",
+        visual: htmlFormulaBadge("NCl<sub>3</sub>") + atomicMassReference(),
+        options: ["120.4 amu", "148.4 amu", "59.5 amu", "77.5 amu"],
+        correct: 0,
+        explanation: "N = 14.0 amu; 3 × Cl = 3 × 35.5 = 106.5 amu. Total = 14.0 + 106.5 = 120.5 amu (closest rounded option: 120.4 amu using exact Cl = 35.45)."
+      },
+      {
+        id: 15,
+        topic: "Formula Mass",
+        type: "mcq",
+        prompt: "Calculate the formula mass of Cu(OH)₂.",
+        visual: htmlFormulaBadge("Cu(OH)<sub>2</sub>") + atomicMassReference(),
+        options: ["97.6 amu", "81.5 amu", "161.1 amu", "144.0 amu"],
+        correct: 0,
+        explanation: "Cu = 63.5 amu; 2 × O = 2 × 16.0 = 32.0 amu; 2 × H = 2 × 1.0 = 2.0 amu. Total = 63.5 + 32.0 + 2.0 = 97.5 amu (97.6 amu with exact atomic masses)."
+      },
+      {
+        id: 16,
+        topic: "Mole Conversions",
+        type: "card-mcq",
+        prompt: 'Which "conversion tool" below would you use to solve this conversion?',
+        visual: htmlOneLineEquation("4.75 × 10<sup>24</sup> ions Na<sup>+</sup> → ? mol Na<sup>+</sup>"),
+        options: [
+          { main: "6.02 × 10<sup>23</sup>", sub: "Avogadro's Number (particles ↔ moles)" },
+          { main: "22.4", sub: "Molar Volume (L of gas @ STP ↔ moles)" },
+          { main: "molar mass", sub: "Grams ↔ moles (from Periodic Table)" }
+        ],
+        correct: 0,
+        explanation: "Whenever converting between particles (atoms, molecules, or ions) and moles, use Avogadro's number: 6.02 × 10²³ particles = 1 mole."
+      }
+    ];
+
+    // --- State Management ---
+    let currentIndex = 0;
+    const answers = new Array(questions.length).fill(null);
+    const checked = new Array(questions.length).fill(false);
+    const correctness = new Array(questions.length).fill(false);
+
+    // --- Shuffle Utility (Fisher-Yates) ---
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function randomizeQuestionOptions() {
+      questions.forEach(q => {
+        if ((q.type === 'mcq' || q.type === 'card-mcq') && Array.isArray(q.options)) {
+          const correctItem = q.options[q.correct];
+          q.options = shuffleArray(q.options);
+          q.correct = q.options.indexOf(correctItem);
+        }
+      });
+    }
+
+    // --- DOM References ---
+    const qBadge = document.getElementById('qBadge');
+    const qTopic = document.getElementById('qTopic');
+    const qPrompt = document.getElementById('qPrompt');
+    const qVisual = document.getElementById('qVisual');
+    const qOptions = document.getElementById('qOptions');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const feedbackIcon = document.getElementById('feedbackIcon');
+    const feedbackTitle = document.getElementById('feedbackTitle');
+    const feedbackText = document.getElementById('feedbackText');
+    const prevBtn = document.getElementById('prevBtn');
+    const checkBtn = document.getElementById('checkBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressBar = document.getElementById('progressBar');
+    const quizSection = document.getElementById('quizSection');
+    const summarySection = document.getElementById('summarySection');
+    const finalScore = document.getElementById('finalScore');
+    const finalPercent = document.getElementById('finalPercent');
+    const finalMessage = document.getElementById('finalMessage');
+    const toggleReviewBtn = document.getElementById('toggleReviewBtn');
+    const reviewList = document.getElementById('reviewList');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const restartTopBtn = document.getElementById('restartTopBtn');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function updateHeader() {
+      const totalScore = correctness.filter(Boolean).length;
+      const totalChecked = checked.filter(Boolean).length;
+      const pct = Math.round((totalChecked / questions.length) * 100);
+      scoreDisplay.textContent = totalScore;
+      progressLabel.textContent = summarySection.classList.contains('hidden')
+        ? `Question ${currentIndex + 1} of ${questions.length}`
+        : `Completed ${questions.length} of ${questions.length}`;
+      progressPercent.textContent = `${pct}% Completed`;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      const isChecked = checked[currentIndex];
+      const saved = answers[currentIndex];
+
+      qBadge.textContent = `Question ${q.id}`;
+      qTopic.textContent = q.topic;
+      qPrompt.innerHTML = q.prompt;
+
+      if (q.visual) {
+        qVisual.innerHTML = q.visual;
+        qVisual.classList.remove('hidden');
+      } else {
+        qVisual.innerHTML = '';
+        qVisual.classList.add('hidden');
+      }
+
+      qOptions.innerHTML = '';
+
+      if (q.type === 'multi-numeric') {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-4';
+        q.fields.forEach(f => {
+          const val = saved ? (saved[f.key] || '') : '';
+          const fieldOk = isChecked && val.trim() === f.correct;
+          const borderClass = !isChecked
+            ? 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200'
+            : fieldOk
+              ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+              : 'border-rose-500 bg-rose-50 text-rose-900';
+
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">${f.label}</label>
+            <input type="number" data-field="${f.key}" value="${val}" ${isChecked ? 'disabled' : ''}
+              placeholder="?" class="w-full px-4 py-3 rounded-xl border text-lg font-bold outline-none focus:ring-2 transition ${borderClass}" />
+            ${isChecked && !fieldOk ? `<p class="text-xs font-semibold text-rose-600 mt-1">Correct: ${f.correct}</p>` : ''}
+          `;
+          grid.appendChild(wrap);
+        });
+        qOptions.appendChild(grid);
+      } else if (q.type === 'short-numeric') {
+        const val = saved || '';
+        const borderClass = !isChecked
+          ? 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200'
+          : correctness[currentIndex]
+            ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+            : 'border-rose-500 bg-rose-50 text-rose-900';
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `
+          <div class="flex items-center gap-2 sm:max-w-xs">
+            <input type="text" id="shortNumericInput" value="${val}" ${isChecked ? 'disabled' : ''}
+              placeholder="${q.placeholder}" class="w-full px-4 py-3 rounded-xl border text-lg font-bold outline-none focus:ring-2 transition ${borderClass}" />
+            <span class="text-lg font-bold text-slate-500">${q.unit || ''}</span>
+          </div>
+          ${isChecked && !correctness[currentIndex] ? `<p class="text-sm font-semibold text-rose-600 mt-2">Correct answer: ${q.displayAnswer}</p>` : ''}
+        `;
+        qOptions.appendChild(wrap);
+      } else if (q.type === 'mcq') {
+        q.options.forEach((opt, idx) => {
+          const isSelected = saved === idx;
+          let classes = 'border-slate-200 bg-white text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/40';
+          if (isChecked) {
+            if (idx === q.correct) {
+              classes = 'border-emerald-500 bg-emerald-50 text-emerald-900';
+            } else if (isSelected && idx !== q.correct) {
+              classes = 'border-rose-500 bg-rose-50 text-rose-900';
+            } else {
+              classes = 'border-slate-200 bg-slate-50 text-slate-400';
+            }
+          } else if (isSelected) {
+            classes = 'border-indigo-600 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-200';
+          }
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = isChecked;
+          btn.className = `option-card w-full text-left px-4 py-3.5 rounded-xl border-2 font-semibold text-sm sm:text-base flex items-center gap-3 ${classes}`;
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold border shrink-0 ${isSelected && !isChecked ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white border-slate-300 text-slate-600'}">
+              ${String.fromCharCode(65 + idx)}
+            </span>
+            <span>${opt}</span>
+          `;
+          btn.addEventListener('click', () => {
+            answers[currentIndex] = idx;
+            renderQuestion();
+          });
+          qOptions.appendChild(btn);
+        });
+      } else if (q.type === 'card-mcq') {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-4';
+        q.options.forEach((opt, idx) => {
+          const isSelected = saved === idx;
+          let classes = 'border-slate-200 bg-white text-slate-800 hover:border-indigo-400';
+          if (isChecked) {
+            if (idx === q.correct) {
+              classes = 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-200';
+            } else if (isSelected && idx !== q.correct) {
+              classes = 'border-rose-500 bg-rose-50 text-rose-900 ring-2 ring-rose-200';
+            } else {
+              classes = 'border-slate-200 bg-slate-50 text-slate-400 opacity-70';
+            }
+          } else if (isSelected) {
+            classes = 'border-indigo-600 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-200';
+          }
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = isChecked;
+          btn.className = `option-card p-6 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-2 ${classes}`;
+          btn.innerHTML = `
+            <div class="text-2xl sm:text-3xl font-extrabold">${opt.main}</div>
+            <div class="text-xs font-medium opacity-80">${opt.sub}</div>
+          `;
+          btn.addEventListener('click', () => {
+            answers[currentIndex] = idx;
+            renderQuestion();
+          });
+          grid.appendChild(btn);
+        });
+        qOptions.appendChild(grid);
+      } else if (q.type === 'classify') {
+        const list = document.createElement('div');
+        list.className = 'space-y-3';
+        q.rows.forEach(row => {
+          const val = saved ? (saved[row.key] || '') : '';
+          const rowOk = isChecked && val === row.correct;
+          const cardClass = !isChecked
+            ? 'border-slate-200 bg-slate-50/70'
+            : rowOk
+              ? 'border-emerald-400 bg-emerald-50'
+              : 'border-rose-400 bg-rose-50';
+
+          const item = document.createElement('div');
+          item.className = `p-3.5 sm:p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${cardClass}`;
+          item.innerHTML = `
+            <div>
+              <p class="font-semibold text-slate-800 text-sm sm:text-base">${row.text}</p>
+              ${isChecked && !rowOk ? `<p class="text-xs font-bold text-rose-600 mt-1">Correct: ${row.correct}</p>` : ''}
+            </div>
+            <select data-row="${row.key}" ${isChecked ? 'disabled' : ''} class="sm:w-52 px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-300">
+              <option value="">Select...</option>
+              ${q.choices.map(c => `<option value="${c}" ${val === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          `;
+          list.appendChild(item);
+        });
+        qOptions.appendChild(list);
+      }
+
+      // Feedback display
+      if (isChecked) {
+        const ok = correctness[currentIndex];
+        feedbackBox.classList.remove('hidden');
+        feedbackBox.className = `mt-6 rounded-xl p-4 border fade-in ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`;
+        feedbackIcon.innerHTML = ok
+          ? `<svg class="w-6 h-6 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>`
+          : `<svg class="w-6 h-6 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>`;
+        feedbackTitle.textContent = ok ? 'Correct!' : 'Not quite right';
+        feedbackText.textContent = q.explanation;
+
+        checkBtn.classList.add('hidden');
+        nextBtn.classList.remove('hidden');
+        nextBtn.textContent = currentIndex === questions.length - 1 ? 'Finish & Review →' : 'Next Question →';
+      } else {
+        feedbackBox.classList.add('hidden');
+        checkBtn.classList.remove('hidden');
+        nextBtn.classList.add('hidden');
+      }
+
+      prevBtn.disabled = currentIndex === 0;
+      updateHeader();
+    }
+
+    function checkCurrentAnswer() {
+      const q = questions[currentIndex];
+
+      if (q.type === 'multi-numeric') {
+        const inputs = qOptions.querySelectorAll('input[data-field]');
+        const obj = {};
+        let allFilled = true;
+        inputs.forEach(inp => {
+          obj[inp.dataset.field] = inp.value.trim();
+          if (inp.value.trim() === '') allFilled = false;
+        });
+        if (!allFilled) {
+          showToast('Please enter a number for every element.');
+          return;
+        }
+        answers[currentIndex] = obj;
+        correctness[currentIndex] = q.fields.every(f => obj[f.key] === f.correct);
+      } else if (q.type === 'short-numeric') {
+        const inp = document.getElementById('shortNumericInput');
+        const val = (inp ? inp.value : '').trim();
+        if (!val) {
+          showToast('Please enter a mass reading before checking.');
+          return;
+        }
+        answers[currentIndex] = val;
+        correctness[currentIndex] = q.accept.includes(val.toLowerCase());
+      } else if (q.type === 'mcq' || q.type === 'card-mcq') {
+        if (answers[currentIndex] === null) {
+          showToast('Please select an option before checking.');
+          return;
+        }
+        correctness[currentIndex] = answers[currentIndex] === q.correct;
+      } else if (q.type === 'classify') {
+        const selects = qOptions.querySelectorAll('select[data-row]');
+        const obj = {};
+        let allChosen = true;
+        selects.forEach(sel => {
+          obj[sel.dataset.row] = sel.value;
+          if (!sel.value) allChosen = false;
+        });
+        if (!allChosen) {
+          showToast('Please make a selection for every row before checking.');
+          return;
+        }
+        answers[currentIndex] = obj;
+        correctness[currentIndex] = q.rows.every(r => obj[r.key] === r.correct);
+      }
+
+      checked[currentIndex] = true;
+      renderQuestion();
+    }
+
+    function formatUserAnswer(q, ans) {
+      if (ans === null || ans === undefined) return 'No answer';
+      if (q.type === 'mcq') return q.options[ans];
+      if (q.type === 'card-mcq') return q.options[ans].main;
+      if (q.type === 'short-numeric') return ans;
+      if (q.type === 'multi-numeric') {
+        return q.fields.map(f => `${f.label.split(' ')[0]}=${ans[f.key]}`).join(', ');
+      }
+      if (q.type === 'classify') {
+        return q.rows.map(r => `${r.text.split(' (')[0]}: ${ans[r.key]}`).join(' | ');
+      }
+      return String(ans);
+    }
+
+    function formatCorrectAnswer(q) {
+      if (q.type === 'mcq') return q.options[q.correct];
+      if (q.type === 'card-mcq') return q.options[q.correct].main;
+      if (q.type === 'short-numeric') return q.displayAnswer;
+      if (q.type === 'multi-numeric') {
+        return q.fields.map(f => `${f.label.split(' ')[0]}=${f.correct}`).join(', ');
+      }
+      if (q.type === 'classify') {
+        return q.rows.map(r => `${r.text.split(' (')[0]}: ${r.correct}`).join(' | ');
+      }
+      return '';
+    }
+
+    function showSummary() {
+      quizSection.classList.add('hidden');
+      summarySection.classList.remove('hidden');
+      const totalScore = correctness.filter(Boolean).length;
+      const pct = Math.round((totalScore / questions.length) * 100);
+      finalScore.textContent = `${totalScore} / ${questions.length}`;
+      finalPercent.textContent = `${pct}%`;
+      if (pct >= 90) finalMessage.textContent = 'Outstanding!';
+      else if (pct >= 75) finalMessage.textContent = 'Great work!';
+      else if (pct >= 60) finalMessage.textContent = 'Solid effort!';
+      else finalMessage.textContent = 'Keep practicing!';
+      updateHeader();
+      buildReviewList();
+    }
+
+    function buildReviewList() {
+      reviewList.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const ok = correctness[idx];
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl border p-5 shadow-sm ${ok ? 'border-emerald-200' : 'border-rose-200'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+              Q${q.id} • ${ok ? 'Correct' : 'Incorrect'}
+            </span>
+            <span class="text-xs font-semibold text-slate-400">${q.topic}</span>
+          </div>
+          <p class="font-bold text-slate-900 text-sm sm:text-base">${q.prompt}</p>
+          <div class="mt-2 text-xs sm:text-sm space-y-1 bg-slate-50 rounded-lg p-3 border border-slate-100">
+            <p><span class="font-semibold text-slate-600">Your answer:</span> <span class="${ok ? 'text-emerald-700 font-semibold' : 'text-rose-700 font-semibold'}">${formatUserAnswer(q, answers[idx])}</span></p>
+            ${!ok ? `<p><span class="font-semibold text-slate-600">Correct answer:</span> <span class="text-emerald-700 font-semibold">${formatCorrectAnswer(q)}</span></p>` : ''}
+          </div>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">${q.explanation}</p>
+        `;
+        reviewList.appendChild(card);
+      });
+    }
+
+    function resetQuiz() {
+      currentIndex = 0;
+      answers.fill(null);
+      checked.fill(false);
+      correctness.fill(false);
+      randomizeQuestionOptions();
+      summarySection.classList.add('hidden');
+      reviewList.classList.add('hidden');
+      toggleReviewBtn.textContent = 'Review All Answers';
+      quizSection.classList.remove('hidden');
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- Event Listeners ---
+    checkBtn.addEventListener('click', checkCurrentAnswer);
+
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    });
+
+    toggleReviewBtn.addEventListener('click', () => {
+      const hidden = reviewList.classList.contains('hidden');
+      reviewList.classList.toggle('hidden');
+      toggleReviewBtn.textContent = hidden ? 'Hide Review' : 'Review All Answers';
+    });
+
+    retakeBtn.addEventListener('click', resetQuiz);
+    restartTopBtn.addEventListener('click', resetQuiz);
+
+    // Initialize
+    randomizeQuestionOptions();
+    renderQuestion();
+  </script>
+</body>
+</html>
